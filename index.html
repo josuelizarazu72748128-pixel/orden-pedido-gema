@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Orden de Pedido Gema</title>
+<meta name="theme-color" content="#FFF9F3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+<style>
+  :root{
+    --crema:#FFF9F3;
+    --crema-suave:#FCEFE1;
+    --durazno:#EFC98E;
+    --durazno-suave:#F6E3C3;
+    --durazno-fuerte:#E3A257;
+    --naranja:#E2884F;
+    --terracota:#D1531F;
+    --choco:#5C3A21;
+    --choco-oscuro:#3E1F10;
+    --dorado:#CDA348;
+    --borde-suave:#E9D7B4;
+    --blanco:#FFFFFF;
+    --superficie:#FFFFFF;
+    --rojo:#C0392B;
+    --verde:#3E8E5A;
+    --sombra: 0 6px 18px rgba(92,58,33,0.10);
+    --radio: 16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--crema);
+    color:var(--choco);
+    font-family:'Nunito',sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior-y:contain;
+  }
+  h1,h2,h3,.titulo{font-family:'Poppins',sans-serif;color:var(--choco);margin:0;}
+  button{font-family:inherit;cursor:pointer;}
+  .oculto{display:none !important;}
+  .icon{width:20px;height:20px;flex-shrink:0;}
+
+  /* ---------- Pantalla selector de tienda ---------- */
+  #pantalla-tienda{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 20px 40px;
+  }
+  .marca{
+    text-align:center;
+    margin-bottom:24px;
+  }
+  .marca .aro{
+    width:72px;height:72px;border-radius:50%;
+    background:linear-gradient(145deg,var(--durazno),var(--durazno-fuerte));
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 14px;box-shadow:var(--sombra);
+  }
+  .marca .aro .icon{width:36px;height:36px;color:var(--choco-oscuro);}
+  .marca h1{font-size:22px;font-weight:800;}
+  .marca p{margin:4px 0 0;color:var(--choco);opacity:.75;font-size:14px;font-weight:600;}
+
+  .lista-tiendas{
+    width:100%;max-width:480px;
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  }
+  .btn-tienda{
+    background:var(--superficie);
+    border:2px solid var(--borde-suave);
+    border-radius:var(--radio);
+    padding:16px 10px;
+    min-height:64px;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    font-weight:800;font-size:15px;color:var(--choco);
+    box-shadow:var(--sombra);
+    transition:transform .08s ease, background .15s ease;
+  }
+  .btn-tienda:active{transform:scale(0.95);background:var(--durazno-suave);}
+
+  /* ---------- App principal ---------- */
+  #app{display:flex;flex-direction:column;min-height:100vh;padding-bottom:96px;}
+
+  header.top{
+    position:sticky;top:0;z-index:30;
+    background:var(--crema);
+    padding:14px 16px 10px;
+    border-bottom:2px solid var(--borde-suave);
+  }
+  .fila-tienda{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .fila-tienda .nombre-tienda{font-family:'Poppins',sans-serif;font-weight:700;font-size:19px;color:var(--choco);}
+  .fila-tienda .nombre-tienda small{display:block;font-family:'Nunito',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;color:var(--terracota);text-transform:uppercase;}
+  .acciones-top{display:flex;gap:8px;}
+  .btn-icono{
+    background:var(--superficie);border:2px solid var(--borde-suave);border-radius:12px;
+    min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--sombra);color:var(--choco);
+  }
+  .btn-icono:active{background:var(--durazno-suave);transform:scale(.94);}
+  .btn-icono .icon{width:20px;height:20px;}
+
+  nav.categorias{
+    display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  nav.categorias::-webkit-scrollbar{display:none;}
+  .tab-cat{
+    flex:0 0 auto;
+    display:flex;align-items:center;gap:6px;
+    background:var(--superficie);
+    border:2px solid var(--borde-suave);
+    color:var(--choco);
+    font-weight:800;font-size:13px;
+    border-radius:999px;
+    padding:10px 16px;min-height:40px;
+    white-space:nowrap;
+  }
+  .tab-cat.activo{background:var(--naranja);border-color:var(--naranja);color:var(--blanco);}
+  .tab-cat .icon{width:16px;height:16px;}
+  .tab-cat .badge{
+    background:rgba(92,58,33,.12);color:var(--choco);
+    border-radius:999px;font-size:11px;font-weight:800;
+    min-width:18px;height:18px;padding:0 5px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tab-cat.activo .badge{background:rgba(255,255,255,.3);color:var(--blanco);}
+
+  main{flex:1;padding:14px 16px 10px;}
+
+  section.categoria{margin-bottom:28px;scroll-margin-top:118px;}
+  section.categoria .titulo-cat{
+    display:flex;align-items:center;gap:8px;margin-bottom:10px;
+  }
+  section.categoria .titulo-cat .icon{width:22px;height:22px;color:var(--terracota);}
+  section.categoria .titulo-cat h2{font-size:17px;font-weight:800;}
+
+  .subgrupo-titulo{
+    font-size:12px;font-weight:800;color:var(--terracota);text-transform:uppercase;
+    letter-spacing:.04em;margin:14px 0 6px 2px;
+  }
+
+  .fila-producto{
+    background:var(--superficie);
+    border:2px solid var(--borde-suave);
+    border-radius:var(--radio);
+    box-shadow:var(--sombra);
+    padding:10px 10px 10px 16px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-bottom:10px;
+    min-height:64px;
+  }
+  .fila-producto.con-cantidad{border-color:var(--durazno-fuerte);background:var(--crema-suave);}
+  .fila-producto .etiqueta{font-weight:700;font-size:15px;color:var(--choco);line-height:1.2;}
+  .fila-producto .etiqueta small{display:block;font-weight:600;font-size:11px;color:var(--choco);opacity:.6;}
+
+  .control-cantidad{display:flex;align-items:center;gap:0;}
+  .btn-cant{
+    width:48px;height:48px;border-radius:14px;border:none;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--durazno-suave);color:var(--choco-oscuro);
+    flex-shrink:0;
+  }
+  .btn-cant.mas{background:var(--naranja);color:var(--blanco);}
+  .btn-cant:active{transform:scale(.90);}
+  .btn-cant:disabled{opacity:.35;}
+  .btn-cant .icon{width:20px;height:20px;}
+  .valor-cantidad{
+    width:40px;text-align:center;font-weight:800;font-size:18px;color:var(--choco);
+    font-family:'Poppins',sans-serif;
+  }
+
+  .caja-extra{
+    background:var(--superficie);border:2px solid var(--borde-suave);border-radius:var(--radio);
+    box-shadow:var(--sombra);padding:16px;margin-top:4px;
+  }
+  .fila-switch{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 2px;border-bottom:1px solid var(--borde-suave);
+    min-height:48px;
+  }
+  .fila-switch:last-of-type{border-bottom:none;}
+  .fila-switch .txt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;}
+  .fila-switch .txt .icon{width:20px;height:20px;color:var(--terracota);}
+  .switch{
+    width:50px;height:28px;border-radius:999px;background:var(--borde-suave);
+    position:relative;border:none;flex-shrink:0;
+  }
+  .switch .bolita{
+    width:22px;height:22px;border-radius:50%;background:#FFFFFF;
+    position:absolute;top:3px;left:3px;transition:left .15s ease;
+    box-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .switch.on{background:var(--naranja);}
+  .switch.on .bolita{left:25px;}
+  textarea#notas{
+    width:100%;border:2px solid var(--borde-suave);border-radius:14px;
+    padding:12px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--choco);
+    margin-top:10px;resize:vertical;min-height:64px;background:var(--crema-suave);
+  }
+  textarea#notas:focus{outline:2px solid var(--durazno-fuerte);}
+
+  footer.barra-total{
+    position:fixed;bottom:0;left:0;right:0;z-index:30;
+    background:var(--superficie);border-top:2px solid var(--borde-suave);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    box-shadow:0 -6px 18px rgba(92,58,33,.10);
+  }
+  .total-info{display:flex;flex-direction:column;}
+  .total-info .num{font-family:'Poppins',sans-serif;font-weight:800;font-size:22px;color:var(--terracota);}
+  .total-info .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.7;}
+  .btn-primario{
+    background:var(--naranja);color:var(--blanco);border:none;border-radius:14px;
+    font-weight:800;font-size:15px;padding:0 22px;min-height:52px;
+    display:flex;align-items:center;gap:8px;box-shadow:var(--sombra);
+  }
+  .btn-primario:active{transform:scale(.96);background:var(--terracota);}
+  .btn-primario:disabled{opacity:.4;}
+
+  /* ---------- Resumen / mensaje ---------- */
+  #pantalla-resumen{
+    position:fixed;inset:0;background:var(--crema);z-index:50;
+    display:flex;flex-direction:column;
+  }
+  #pantalla-resumen header.top2{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;
+    border-bottom:2px solid var(--borde-suave);background:var(--crema);
+  }
+  #pantalla-resumen header.top2 h2{font-size:18px;font-weight:800;flex:1;}
+  .cuerpo-resumen{flex:1;overflow-y:auto;padding:16px;}
+  pre#texto-mensaje{
+    background:var(--superficie);border:2px solid var(--borde-suave);border-radius:var(--radio);
+    box-shadow:var(--sombra);padding:18px;white-space:pre-wrap;word-break:break-word;
+    font-family:'Nunito',sans-serif;font-size:15px;line-height:1.55;color:var(--choco);
+    margin:0;
+  }
+  .acciones-resumen{
+    display:flex;flex-direction:column;gap:10px;
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    border-top:2px solid var(--borde-suave);background:var(--superficie);
+  }
+  .btn-ancho{
+    width:100%;min-height:52px;border-radius:14px;border:none;font-weight:800;font-size:15px;
+    display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--sombra);
+  }
+  .btn-ancho.copiar{background:var(--durazno-suave);color:var(--choco-oscuro);}
+  .btn-ancho.whatsapp{background:#3E8E5A;color:var(--blanco);}
+  .btn-ancho.copiar:active,.btn-ancho.whatsapp:active{transform:scale(.97);}
+
+  .toast{
+    position:fixed;bottom:110px;left:50%;transform:translateX(-50%);
+    background:var(--choco-oscuro);color:var(--blanco);padding:12px 20px;border-radius:999px;
+    font-weight:700;font-size:14px;z-index:80;box-shadow:var(--sombra);
+    display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .2s ease, bottom .2s ease;
+  }
+  .toast.mostrar{opacity:1;bottom:130px;}
+
+  @media (prefers-color-scheme: dark){
+    :root{
+      --crema:#241910; --crema-suave:#2E2015; --blanco:#2E2015;
+      --choco:#F3E3D0; --choco-oscuro:#1A1109;
+      --borde-suave:#4A3322; --durazno-suave:#43301E;
+    }
+    .valor-cantidad, .fila-producto .etiqueta{color:var(--choco);}
+    pre#texto-mensaje{color:var(--choco);}
+    .btn-cant, .btn-ancho.copiar{color:var(--choco);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= PANTALLA: SELECCIÓN DE TIENDA ======================= -->
+<div id="pantalla-tienda">
+  <div class="marca">
+    <div class="aro"><i data-lucide="store" class="icon"></i></div>
+    <h1>Orden de Pedido Gema</h1>
+    <p>Elegí tu tienda para empezar</p>
+  </div>
+  <div class="lista-tiendas" id="lista-tiendas"></div>
+</div>
+
+<!-- ======================= APP PRINCIPAL ======================= -->
+<div id="app" class="oculto">
+  <header class="top">
+    <div class="fila-tienda">
+      <div class="nombre-tienda">
+        <small>Pedido de</small>
+        <span id="texto-nombre-tienda">Tienda</span>
+      </div>
+      <div class="acciones-top">
+        <button class="btn-icono" id="btn-cambiar-tienda" title="Cambiar tienda"><i data-lucide="repeat" class="icon"></i></button>
+        <button class="btn-icono" id="btn-repetir" title="Repetir último pedido"><i data-lucide="rotate-ccw" class="icon"></i></button>
+        <button class="btn-icono" id="btn-limpiar" title="Limpiar pedido"><i data-lucide="trash-2" class="icon"></i></button>
+      </div>
+    </div>
+    <nav class="categorias" id="nav-categorias"></nav>
+  </header>
+
+  <main id="contenido-categorias"></main>
+
+  <footer class="barra-total">
+    <div class="total-info">
+      <span class="num" id="num-total">0</span>
+      <span class="lbl">Tortas en total</span>
+    </div>
+    <button class="btn-primario" id="btn-ver-resumen">
+      <i data-lucide="clipboard-list" class="icon"></i> Revisar pedido
+    </button>
+  </footer>
+</div>
+
+<!-- ======================= PANTALLA: RESUMEN / ENVÍO ======================= -->
+<div id="pantalla-resumen" class="oculto">
+  <header class="top2">
+    <button class="btn-icono" id="btn-cerrar-resumen"><i data-lucide="arrow-left" class="icon"></i></button>
+    <h2>Resumen del pedido</h2>
+  </header>
+  <div class="cuerpo-resumen">
+    <pre id="texto-mensaje"></pre>
+  </div>
+  <div class="acciones-resumen">
+    <button class="btn-ancho copiar" id="btn-copiar"><i data-lucide="copy" class="icon"></i> Copiar pedido</button>
+    <button class="btn-ancho whatsapp" id="btn-whatsapp"><i data-lucide="send" class="icon"></i> Enviar por WhatsApp</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i data-lucide="check-circle-2" class="icon"></i><span id="toast-texto">Copiado</span></div>
+
+<script>
+/* =========================================================================
+   ORDEN DE PEDIDO GEMA
+   Config, lógica y render en un único archivo. Sin frameworks, sin backend.
+   Todo el pedido se guarda localmente (localStorage) en el celular/tablet
+   de cada tienda.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1) CONFIG — catálogo real del despacho de tortas Gema.
+   Esta lista de tiendas, moldes, sabores y reglas de habilitación está
+   tomada tal cual del sistema de despacho interno, para que ambos
+   coincidan siempre.
+   ------------------------------------------------------------------------- */
+const CONFIG = {
+
+  // Tiendas que hacen pedido (orden tal cual en el despacho).
+  tiendas: [
+    "Neyba", "Edith", "Charo", "Rilma", "Panamericana", "Copacabana",
+    "Heladería", "Omni", "Quintanilla", "Pucara", "Villa Pagador",
+    "Caseta 15", "Caseta", "Edificio", "Diva", "Lidia", "Giovanna", "Colcapirhua"
+  ],
+
+  // Moldes de torta disponibles (Normales, Semi especiales y Especiales).
+  moldes: ["8", "8 cuadrado", "10", "15", "20", "25", "30", "40", "50", "Tercera larga"],
+
+  // Sabores de la torta Especial de molde 15 (solo para ciertas tiendas).
+  sabores15: ["Matilda", "Moca", "Selva"],
+
+  // Reglas de habilitación por tienda:
+  // - El molde "8 cuadrado" solo existe para estas tiendas (en Normales y Semi).
+  moldeCuadrado8Tiendas: ["Panamericana", "Quintanilla", "Pucara", "Villa Pagador", "Diva", "Omni", "Colcapirhua"],
+  // - La Semi especial "con crema PIL" solo existe para Quintanilla.
+  semiPILTiendas: ["Quintanilla"],
+  // - El sabor especial de molde 15 (Matilda/Moca/Selva) solo existe para estas tiendas;
+  //   el resto de tiendas ve el molde 15 como torta especial simple, sin sabor.
+  saboresEspeciales15Tiendas: ["Diva", "Omni", "Colcapirhua"],
+  // - Edificio no maneja tortas Normales.
+  sinNormales: ["Edificio"],
+
+  // Brazos de reina.
+  brazos: ["Brazo grande", "Brazo pequeño"],
+
+  // Pays.
+  pays: [
+    "Pay grande", "Pay pequeño",
+    "Pay grande de limón", "Pay pequeño de limón",
+    "Pay mousse grande", "Pay mousse pequeño"
+  ],
+
+  // Partidas y minis.
+  minis: [
+    "Mini normal", "Mini especial",
+    "Cuadrada 20", "Cuadrada 25",
+    "Cuadrada 20 con PIL", "Cuadrada 25 con PIL"
+  ],
+
+  // Masas.
+  masas: ["Masas normales", "Masas especiales"],
+
+  // Otros productos.
+  otros: ["Vasos", "Brownies", "Diseño especial", "Crema Mass Cream", "Crema PIL"],
+
+  // Categorías y su orden de navegación, con ícono Lucide.
+  categorias: [
+    { id: "normales", nombre: "Normales", icono: "cake" },
+    { id: "semi", nombre: "Semi especiales", icono: "cake-slice" },
+    { id: "especiales", nombre: "Especiales", icono: "sparkles" },
+    { id: "brazos", nombre: "Brazos", icono: "shapes" },
+    { id: "pays", nombre: "Pays", icono: "pie-chart" },
+    { id: "minis", nombre: "Minis", icono: "grid-2x2" },
+    { id: "masas", nombre: "Masas", icono: "wheat" },
+    { id: "otros", nombre: "Otros", icono: "package" }
+  ]
+};
+
+/* -------------------------------------------------------------------------
+   2) Generación de productos por tienda, a partir de las reglas del CONFIG.
+   ------------------------------------------------------------------------- */
+
+// Convierte un texto en un id simple (sin tildes ni espacios).
+function slug(txt) {
+  return txt.toString().toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+function moldesValidos(tienda) {
+  return CONFIG.moldes.filter(m => m !== "8 cuadrado" || CONFIG.moldeCuadrado8Tiendas.includes(tienda));
+}
+
+function generarNormales(tienda) {
+  if (CONFIG.sinNormales.includes(tienda)) return [];
+  return moldesValidos(tienda).map(m => ({ id: slug("normal-" + m), label: m }));
+}
+
+function generarSemi(tienda) {
+  const items = [];
+  moldesValidos(tienda).forEach(m => {
+    items.push({ id: slug("semi-" + m), label: m });
+    if (CONFIG.semiPILTiendas.includes(tienda)) {
+      items.push({ id: slug("semi-" + m + "-pil"), label: m + " con PIL" });
+    }
+  });
+  return items;
+}
+
+function generarEspeciales(tienda) {
+  const items = [];
+  CONFIG.moldes.filter(m => m !== "8 cuadrado").forEach(m => {
+    if (m === "15" && CONFIG.saboresEspeciales15Tiendas.includes(tienda)) {
+      CONFIG.sabores15.forEach(s => {
+        items.push({ id: slug("especial-15-" + s), label: "15 " + s });
+      });
+    } else {
+      items.push({ id: slug("especial-" + m), label: m });
+    }
+  });
+  return items;
+}
+
+function generarSimple(prefijo, lista) {
+  return lista.map(n => ({ id: slug(prefijo + "-" + n), label: n }));
+}
+
+// Arma el catálogo completo de una tienda: { categoriaId: [ {id,label}, ... ] }
+function catalogoDeTienda(tienda) {
+  return {
+    normales: generarNormales(tienda),
+    semi: generarSemi(tienda),
+    especiales: generarEspeciales(tienda),
+    brazos: generarSimple("brazo", CONFIG.brazos),
+    pays: generarSimple("pay", CONFIG.pays),
+    minis: generarSimple("mini", CONFIG.minis),
+    masas: generarSimple("masa", CONFIG.masas),
+    otros: generarSimple("otro", CONFIG.otros)
+  };
+}
+
+/* -------------------------------------------------------------------------
+   3) Estado y persistencia (localStorage).
+   ------------------------------------------------------------------------- */
+const CLAVE_TIENDA = "gema_tienda_actual";
+const CLAVE_ULTIMO = t => "gema_ultimo_pedido_" + slug(t);
+
+let tiendaActual = null;
+let catalogo = null;
+let cantidades = {};   // { productoId: cantidad }
+let temprano = false;
+let esAumento = false;
+let notas = "";
+
+function guardarUltimoPedido() {
+  if (!tiendaActual) return;
+  localStorage.setItem(CLAVE_ULTIMO(tiendaActual), JSON.stringify({
+    cantidades, temprano, esAumento, notas
+  }));
+}
+
+function cargarUltimoPedido() {
+  const crudo = localStorage.getItem(CLAVE_ULTIMO(tiendaActual));
+  if (!crudo) { mostrarToast("Esta tienda no tiene un pedido anterior guardado"); return; }
+  try {
+    const datos = JSON.parse(crudo);
+    cantidades = datos.cantidades || {};
+    temprano = !!datos.temprano;
+    esAumento = !!datos.esAumento;
+    notas = datos.notas || "";
+    renderTodo();
+    mostrarToast("Último pedido cargado");
+  } catch (e) { /* ignorar pedido guardado corrupto */ }
+}
+
+function limpiarPedido() {
+  cantidades = {};
+  temprano = false;
+  esAumento = false;
+  notas = "";
+  renderTodo();
+  mostrarToast("Pedido limpiado");
+}
+
+/* -------------------------------------------------------------------------
+   4) Render — pantalla de selección de tienda.
+   ------------------------------------------------------------------------- */
+function renderListaTiendas() {
+  const cont = document.getElementById("lista-tiendas");
+  cont.innerHTML = "";
+  CONFIG.tiendas.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "btn-tienda";
+    btn.textContent = t;
+    btn.addEventListener("click", () => seleccionarTienda(t));
+    cont.appendChild(btn);
+  });
+}
+
+function seleccionarTienda(t) {
+  tiendaActual = t;
+  localStorage.setItem(CLAVE_TIENDA, t);
+  catalogo = catalogoDeTienda(t);
+  cantidades = {};
+  temprano = false;
+  esAumento = false;
+  notas = "";
+  document.getElementById("pantalla-tienda").classList.add("oculto");
+  document.getElementById("app").classList.remove("oculto");
+  document.getElementById("texto-nombre-tienda").textContent = t;
+  renderTodo();
+}
+
+/* -------------------------------------------------------------------------
+   5) Render — app principal (tabs + categorías + totales).
+   ------------------------------------------------------------------------- */
+function categoriasConContenido() {
+  return CONFIG.categorias.filter(c => (catalogo[c.id] || []).length > 0);
+}
+
+function renderTabs() {
+  const nav = document.getElementById("nav-categorias");
+  nav.innerHTML = "";
+  categoriasConContenido().forEach((c, i) => {
+    const cant = sumaCategoria(c.id);
+    const tab = document.createElement("button");
+    tab.className = "tab-cat" + (i === 0 ? " activo" : "");
+    tab.dataset.cat = c.id;
+    tab.innerHTML = `<i data-lucide="${c.icono}" class="icon"></i><span>${c.nombre}</span>` +
+      (cant > 0 ? `<span class="badge">${cant}</span>` : "");
+    tab.addEventListener("click", () => {
+      document.getElementById("sec-" + c.id).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    nav.appendChild(tab);
+  });
+  if (window.lucide) lucide.createIcons();
+}
+
+function filaProducto(p) {
+  const cant = cantidades[p.id] || 0;
+  const fila = document.createElement("div");
+  fila.className = "fila-producto" + (cant > 0 ? " con-cantidad" : "");
+  fila.innerHTML = `
+    <span class="etiqueta">${p.label}</span>
+    <div class="control-cantidad">
+      <button class="btn-cant menos" data-id="${p.id}" ${cant === 0 ? "disabled" : ""}><i data-lucide="minus" class="icon"></i></button>
+      <span class="valor-cantidad">${cant}</span>
+      <button class="btn-cant mas" data-id="${p.id}"><i data-lucide="plus" class="icon"></i></button>
+    </div>`;
+  return fila;
+}
+
+function renderCategorias() {
+  const cont = document.getElementById("contenido-categorias");
+  cont.innerHTML = "";
+  categoriasConContenido().forEach(c => {
+    const sec = document.createElement("section");
+    sec.className = "categoria";
+    sec.id = "sec-" + c.id;
+    sec.innerHTML = `<div class="titulo-cat"><i data-lucide="${c.icono}" class="icon"></i><h2>${c.nombre}</h2></div>`;
+    catalogo[c.id].forEach(p => sec.appendChild(filaProducto(p)));
+    cont.appendChild(sec);
+  });
+
+  // Casillas rápidas y notas, al final del pedido.
+  const extra = document.createElement("section");
+  extra.className = "categoria";
+  extra.innerHTML = `
+    <div class="caja-extra">
+      <div class="fila-switch">
+        <span class="txt"><i data-lucide="clock"></i> Temprano</span>
+        <button class="switch ${temprano ? "on" : ""}" id="switch-temprano"><span class="bolita"></span></button>
+      </div>
+      <div class="fila-switch">
+        <span class="txt"><i data-lucide="trending-up"></i> Es aumento</span>
+        <button class="switch ${esAumento ? "on" : ""}" id="switch-aumento"><span class="bolita"></span></button>
+      </div>
+      <textarea id="notas" placeholder="Notas (opcional)..."></textarea>
+    </div>`;
+  cont.appendChild(extra);
+  document.getElementById("notas").value = notas;
+
+  cont.querySelectorAll(".btn-cant.mas").forEach(b => b.addEventListener("click", () => cambiarCantidad(b.dataset.id, 1)));
+  cont.querySelectorAll(".btn-cant.menos").forEach(b => b.addEventListener("click", () => cambiarCantidad(b.dataset.id, -1)));
+  document.getElementById("switch-temprano").addEventListener("click", () => { temprano = !temprano; renderTodo(); });
+  document.getElementById("switch-aumento").addEventListener("click", () => { esAumento = !esAumento; renderTodo(); });
+  document.getElementById("notas").addEventListener("input", e => { notas = e.target.value; });
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function cambiarCantidad(id, delta) {
+  const actual = cantidades[id] || 0;
+  const nuevo = Math.max(0, actual + delta);
+  if (nuevo === 0) delete cantidades[id]; else cantidades[id] = nuevo;
+  renderTodo();
+}
+
+function sumaCategoria(catId) {
+  return (catalogo[catId] || []).reduce((acc, p) => acc + (cantidades[p.id] || 0), 0);
+}
+
+function totalTortas() {
+  return sumaCategoria("normales") + sumaCategoria("semi") + sumaCategoria("especiales");
+}
+
+function renderTotal() {
+  document.getElementById("num-total").textContent = totalTortas();
+}
+
+function renderTodo() {
+  renderTabs();
+  renderCategorias();
+  renderTotal();
+}
+
+/* -------------------------------------------------------------------------
+   6) Mensaje final — siempre el mismo formato, claro y ordenado.
+   ------------------------------------------------------------------------- */
+function fechaLarga() {
+  const hoy = new Date();
+  const dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+    "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const texto = `${dias[hoy.getDay()]} ${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function generarMensaje() {
+  const lineas = [];
+  lineas.push(`${esAumento ? "AUMENTO" : "PEDIDO"} - ${tiendaActual.toUpperCase()}`);
+  lineas.push(fechaLarga());
+
+  CONFIG.categorias.forEach(c => {
+    const productos = (catalogo[c.id] || []).filter(p => (cantidades[p.id] || 0) > 0);
+    if (productos.length === 0) return;
+    lineas.push(c.nombre.toUpperCase());
+    productos.forEach(p => lineas.push(`${cantidades[p.id]} x ${p.label}`));
+  });
+
+  lineas.push(`Total tortas: ${totalTortas()}`);
+
+  const notaPartes = [];
+  if (temprano) notaPartes.push("Temprano");
+  if (notas.trim()) notaPartes.push(notas.trim());
+  if (notaPartes.length > 0) lineas.push(`Nota: ${notaPartes.join(" / ")}`);
+
+  return lineas.join("\n");
+}
+
+/* -------------------------------------------------------------------------
+   7) Pantalla de resumen y acciones de envío.
+   ------------------------------------------------------------------------- */
+function abrirResumen() {
+  document.getElementById("texto-mensaje").textContent = generarMensaje();
+  document.getElementById("pantalla-resumen").classList.remove("oculto");
+}
+
+function cerrarResumen() {
+  document.getElementById("pantalla-resumen").classList.add("oculto");
+}
+
+function copiarPedido() {
+  const texto = generarMensaje();
+  const hacerFallback = () => {
+    const area = document.createElement("textarea");
+    area.value = texto;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); } catch (e) { /* no se pudo copiar */ }
+    document.body.removeChild(area);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).catch(hacerFallback);
+  } else {
+    hacerFallback();
+  }
+  guardarUltimoPedido();
+  mostrarToast("Pedido copiado");
+}
+
+function enviarPorWhatsApp() {
+  const texto = generarMensaje();
+  guardarUltimoPedido();
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+}
+
+/* -------------------------------------------------------------------------
+   8) Toast de aviso.
+   ------------------------------------------------------------------------- */
+let temporizadorToast = null;
+function mostrarToast(msg) {
+  const toast = document.getElementById("toast");
+  document.getElementById("toast-texto").textContent = msg;
+  toast.classList.add("mostrar");
+  clearTimeout(temporizadorToast);
+  temporizadorToast = setTimeout(() => toast.classList.remove("mostrar"), 2200);
+}
+
+/* -------------------------------------------------------------------------
+   9) Inicio.
+   ------------------------------------------------------------------------- */
+function iniciar() {
+  renderListaTiendas();
+
+  document.getElementById("btn-cambiar-tienda").addEventListener("click", () => {
+    document.getElementById("app").classList.add("oculto");
+    document.getElementById("pantalla-tienda").classList.remove("oculto");
+  });
+  document.getElementById("btn-repetir").addEventListener("click", cargarUltimoPedido);
+  document.getElementById("btn-limpiar").addEventListener("click", limpiarPedido);
+  document.getElementById("btn-ver-resumen").addEventListener("click", abrirResumen);
+  document.getElementById("btn-cerrar-resumen").addEventListener("click", cerrarResumen);
+  document.getElementById("btn-copiar").addEventListener("click", copiarPedido);
+  document.getElementById("btn-whatsapp").addEventListener("click", enviarPorWhatsApp);
+
+  const guardada = localStorage.getItem(CLAVE_TIENDA);
+  if (guardada && CONFIG.tiendas.includes(guardada)) {
+    seleccionarTienda(guardada);
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+if (window.lucide) {
+  iniciar();
+} else {
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.lucide) lucide.createIcons();
+    iniciar();
+  });
+  window.addEventListener("load", () => { if (window.lucide) lucide.createIcons(); });
+}
+</script>
+</body>
+</html>
